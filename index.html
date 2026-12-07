@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ألعاب جماعة تقنية المعلومات - مهرجان الأنشطة الطلابية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #f3f7ff;
+      --card-bg: rgba(255, 255, 255, 0.86);
+      --card-border: rgba(59, 130, 246, 0.22);
+      --primary: #2563eb;
+      --primary-light: #dbeafe;
+      --cyan: #06b6d4;
+      --purple: #7c3aed;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --text-dark: #0f172a;
+      --text-muted: #475569;
+      --shadow-soft: 0 12px 32px rgba(37, 99, 235, 0.10);
+      --shadow-hover: 0 18px 40px rgba(37, 99, 235, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Cairo', sans-serif;
+      background: linear-gradient(135deg, #f8fbff 0%, #eef5ff 45%, #f5f3ff 100%);
+      color: var(--text-dark);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* خلفية المؤثرات البصرية */
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .ambient-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(75px);
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.45;
+      animation: floatOrb 14s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 380px; height: 380px; background: #93c5fd; top: -80px; right: -60px; }
+    .orb-2 { width: 340px; height: 340px; background: #a5f3fc; bottom: -90px; left: -60px; animation-delay: -4s; }
+    .orb-3 { width: 280px; height: 280px; background: #ddd6fe; top: 45%; left: 35%; animation-delay: -8s; }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(30px, -25px) scale(1.08); }
+    }
+
+    .app-container {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 18px 40px;
+    }
+
+    /* الشريط العلوي */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 14px 22px;
+      box-shadow: var(--shadow-soft);
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-badge {
+      width: 50px;
+      height: 50px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--primary), var(--cyan));
+      color: white;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.3rem;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.28);
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--text-dark);
+    }
+
+    .brand-text p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill-stat {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: var(--primary);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 10px 18px;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:active { transform: scale(0.96); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), #3b82f6);
+      color: white;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+    }
+    .btn-primary:hover { filter: brightness(1.06); transform: translateY(-2px); }
+
+    .btn-soft {
+      background: #f1f5f9;
+      color: var(--text-dark);
+      border: 1px solid #cbd5e1;
+    }
+    .btn-soft:hover { background: #e2e8f0; }
+
+    /* القائمة الرئيسية للألعاب */
+    .hub-intro {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .hub-intro h2 {
+      margin: 0 0 6px;
+      font-size: 1.75rem;
+      font-weight: 900;
+      background: linear-gradient(90deg, var(--primary), var(--purple), var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hub-intro p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .game-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: var(--shadow-soft);
+      transition: all 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .game-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-hover);
+      border-color: rgba(37, 99, 235, 0.45);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .game-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-size: 1.65rem;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .score-chip {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .game-card h3 {
+      margin: 0 0 6px;
+      font-size: 1.22rem;
+      font-weight: 800;
+    }
+
+    .game-card p {
+      margin: 0 0 18px;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .level-dots {
+      display: flex;
+      gap: 5px;
+    }
+
+    .level-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #cbd5e1;
+    }
+    .level-dot.done { background: var(--emerald); }
+
+    /* ساحة اللعب */
+    #gameStage {
+      display: none;
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      border-radius: 26px;
+      padding: 22px;
+      box-shadow: var(--shadow-soft);
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .stage-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #e2e8f0;
+      margin-bottom: 18px;
+    }
+
+    .stage-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hud-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hud-item {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 6px 14px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hud-item.timer { color: var(--rose); border-color: #fecdd3; background: #fff1f2; }
+    .hud-item.score { color: var(--primary); border-color: #bfdbfe; background: #eff6ff; }
+    .hud-item.level { color: var(--purple); border-color: #ddd6fe; background: #f5f3ff; }
+
+    .game-desc-bar {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      color: #0369a1;
+      padding: 10px 16px;
+      border-radius: 14px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .play-area {
+      min-height: 390px;
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* نافذة النتيجة / الانتقال للمستوى */
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(248, 250, 252, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      z-index: 20;
+      border-radius: 18px;
+    }
+
+    .modal-overlay.show { display: flex; }
+
+    .modal-emoji { font-size: 3.4rem; margin-bottom: 8px; }
+    .modal-overlay h3 { margin: 0 0 6px; font-size: 1.6rem; font-weight: 900; }
+    .modal-overlay p { margin: 0 0 18px; color: var(--text-muted); font-weight: 700; font-size: 1.05rem; }
+
+    /* تنسيقات خاصة بالألعاب */
+    /* 1. موازنة الخوادم */
+    .lb-queue {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 22px;
+      min-height: 78px;
+    }
+    .req-card {
+      padding: 12px 20px;
+      border-radius: 16px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+      border: 2px solid;
+      transition: transform 0.2s;
+    }
+    .req-active {
+      transform: scale(1.08);
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .req-next {
+      opacity: 0.6;
+      background: #f8fafc;
+      border-color: #cbd5e1;
+      font-size: 0.9rem;
+    }
+    .servers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 16px;
+    }
+    .server-box {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .server-box:hover {
+      border-color: var(--primary);
+      background: #eff6ff;
+      transform: translateY(-3px);
+    }
+    .meter-bg {
+      height: 18px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 12px 0 8px;
+    }
+    .meter-fill {
+      height: 100%;
+      background: var(--emerald);
+      transition: width 0.2s, background 0.2s;
+    }
+
+    /* 2. ممر البيانات السريع */
+    .lanes-wrap {
+      display: grid;
+      gap: 12px;
+    }
+    .lane-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 10px 14px;
+      position: relative;
+      height: 68px;
+    }
+    .lane-track {
+      flex: 1;
+      height: 100%;
+      position: relative;
+      margin: 0 14px;
+      overflow: hidden;
+      background: repeating-linear-gradient(90deg, transparent, transparent 24px, #e2e8f0 24px, #e2e8f0 26px);
+      border-radius: 10px;
+    }
+    .packet-dot {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      color: white;
+      font-weight: 900;
+      font-size: 0.9rem;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    }
+    .gate-btn {
+      min-width: 115px;
+      height: 48px;
+      border-radius: 12px;
+      border: none;
+      color: white;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+    .gate-btn:active { transform: scale(0.94); }
+
+    /* 3. هندسة الشبكة السريعة */
+    .topo-board {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .topo-canvas-box {
+      position: relative;
+      width: 100%;
+      max-width: 560px;
+      height: 300px;
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 18px;
+    }
+    .topo-node {
+      position: absolute;
+      width: 52px;
+      height: 52px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: white;
+      border: 3px solid #94a3b8;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1rem;
+      cursor: pointer;
+      z-index: 3;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      transition: all 0.15s;
+    }
+    .topo-node.selected {
+      border-color: var(--amber);
+      background: #fef3c7;
+      transform: translate(-50%, -50%) scale(1.15);
+    }
+    .topo-node.connected {
+      border-color: var(--emerald);
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    /* 4. فرز الذاكرة المؤقتة */
+    .cache-arena {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+    .incoming-token {
+      background: linear-gradient(135deg, #f8fafc, #eff6ff);
+      border: 3px solid var(--primary);
+      border-radius: 22px;
+      padding: 18px 34px;
+      text-align: center;
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.14);
+    }
+    .cache-slots {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+    .cache-slot {
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+    .cache-actions {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* 5. إصلاح مسار الإشارة */
+    .relay-grid {
+      display: grid;
+      gap: 8px;
+      margin: 0 auto;
+      max-width: 360px;
+    }
+    .relay-cell {
+      aspect-ratio: 1;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .relay-cell:hover { border-color: var(--primary); }
+    .relay-cell.lit {
+      background: #ecfeff;
+      border-color: var(--cyan);
+      box-shadow: inset 0 0 12px rgba(6, 182, 212, 0.22);
+    }
+    .relay-cell svg {
+      width: 72%;
+      height: 72%;
+      transition: transform 0.22s ease;
+    }
+
+    /* 6. ضغط الملفات الذكي */
+    .comp-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .comp-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 72px);
+      gap: 10px;
+      background: #f1f5f9;
+      padding: 14px;
+      border-radius: 18px;
+      border: 2px solid #cbd5e1;
+    }
+    .comp-tile {
+      width: 72px;
+      height: 72px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.05rem;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform 0.15s;
+    }
+    .comp-tile.selected {
+      border-color: var(--text-dark);
+      transform: scale(1.08);
+    }
+
+    @media (max-width: 640px) {
+      .comp-grid { grid-template-columns: repeat(4, 62px); gap: 8px; }
+      .comp-tile { width: 62px; height: 62px; font-size: 0.92rem; }
+      .gate-btn { min-width: 90px; font-size: 0.85rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- خلفية المؤثرات البصرية -->
+  <div class="ambient-orb orb-1"></div>
+  <div class="ambient-orb orb-2"></div>
+  <div class="ambient-orb orb-3"></div>
+  <canvas id="bgCanvas"></canvas>
+
+  <div class="app-container">
+    <header>
+      <div class="brand">
+        <div class="brand-badge">IT</div>
+        <div class="brand-text">
+          <h1>جماعة تقنية المعلومات</h1>
+          <p>تحديات اليوم الختامي • مهرجان الأنشطة الطلابية</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="pill-stat">🏆 مجموع النقاط: <span id="totalScoreDisplay">0</span></div>
+        <button class="btn btn-soft" id="soundToggleBtn" onclick="toggleSound()">🔊 الصوت: مفعل</button>
+        <button class="btn btn-primary" id="homeBtn" style="display:none;" onclick="goHome()">🏠 القائمة الرئيسية</button>
+      </div>
+    </header>
+
+    <!-- الشاشة الرئيسية -->
+    <main id="hubView">
+      <div class="hub-intro">
+        <h2>اختر التحدي التقني وابدأ المنافسة!</h2>
+        <p>6 ألعاب تفاعلية سريعة بمستويات متدرجة ونقاط فورية — أثبت مهارتك في إدارة الأنظمة والشبكات</p>
+      </div>
+      <div class="games-grid" id="gamesGrid"></div>
+    </main>
+
+    <!-- ساحة اللعب -->
+    <section id="gameStage">
+      <div class="stage-header">
+        <div class="stage-title-wrap">
+          <div class="game-icon" id="stageIcon" style="width:46px;height:46px;font-size:1.35rem;">⚡</div>
+          <div>
+            <h2 id="stageTitle" style="margin:0;font-size:1.3rem;">اسم اللعبة</h2>
+            <span id="stageSubtitle" style="font-size:0.85rem;color:var(--text-muted);font-weight:700;">المستوى 1 من 3</span>
+          </div>
+        </div>
+        <div class="hud-bar">
+          <div class="hud-item level">📶 مستوى <span id="hudLevel">1</span>/3</div>
+          <div class="hud-item score">⭐ النقاط: <span id="hudScore">0</span></div>
+          <div class="hud-item timer">⏱️ <span id="hudTimer">35</span>ث</div>
+        </div>
+      </div>
+
+      <div class="game-desc-bar">
+        <span id="stageInstruction">تعليمات اللعبة تظهر هنا</span>
+        <span id="stageTarget" style="color:var(--primary);">الهدف: --</span>
+      </div>
+
+      <div class="play-area" id="playArea">
+        <div id="gameCanvasMount"></div>
+        <div class="modal-overlay" id="stageModal">
+          <div class="modal-emoji" id="modalEmoji">🎉</div>
+          <h3 id="modalTitle">أحسنت!</h3>
+          <p id="modalMsg">اجتزت المستوى بنجاح</p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+            <button class="btn btn-primary" id="modalPrimaryBtn">المستوى التالي</button>
+            <button class="btn btn-soft" onclick="goHome()">العودة للألعاب</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+<script>
+/* =========================================================
+   1. محرك المؤثرات البصرية في الخلفية (Interactive Tech Mesh)
+   ========================================================= */
+(function initBackgroundFX() {
+  const canvas = document.getElementById('bgCanvas');
+  const ctx = canvas.getContext('2d');
+  let width, height, particles = [], pulses = [];
+  let mouse = { x: -999, y: -999 };
+
+  function resize() {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  window.addEventListener('mousemove', e => {
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+  });
+
+  window.addEventListener('click', e => {
+    pulses.push({ x: e.clientX, y: e.clientY, r: 10, alpha: 0.45 });
+  });
+
+  const colors = ['#3b82f6', '#06b6d4', '#8b5cf6', '#10b981'];
+  const count = Math.min(55, Math.floor((width * height) / 22000));
+
+  for (let i = 0; i < count; i++) {
+    particles.push({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      vx: (Math.random() - 0.5) * 0.65,
+      vy: (Math.random() - 0.5) * 0.65,
+      r: 2.2 + Math.random() * 2.5,
+      color: colors[i % colors.length]
+    });
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, width, height);
+
+    // رسم موجات النقر
+    for (let i = pulses.length - 1; i >= 0; i--) {
+      const p = pulses[i];
+      p.r += 4;
+      p.alpha -= 0.012;
+      if (p.alpha <= 0) {
+        pulses.splice(i, 1);
+        continue;
+      }
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(37, 99, 235, ${p.alpha})`;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    // تحديث ورسم العقد والخطوط
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+
+      if (p.x < 0 || p.x > width) p.vx *= -1;
+      if (p.y < 0 || p.y > height) p.vy *= -1;
+
+      // تفاعل لطيف مع المؤشر
+      const dxm = p.x - mouse.x;
+      const dym = p.y - mouse.y;
+      const distM = Math.hypot(dxm, dym);
+      if (distM < 130 && distM > 0) {
+        p.x += (dxm / distM) * 0.8;
+        p.y += (dym / distM) * 0.8;
+      }
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = 0.45;
+      ctx.fill();
+
+      for (let j = i + 1; j < particles.length; j++) {
+        const p2 = particles[j];
+        const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+        if (dist < 140) {
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.strokeStyle = '#3b82f6';
+          ctx.globalAlpha = (1 - dist / 140) * 0.16;
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(animate);
+  }
+  animate();
+})();
+
+/* =========================================================
+   2. نظام الصوت التفاعلي (Web Audio API)
+   ========================================================= */
+let soundEnabled = true;
+let audioCtx = null;
+
+function ensureAudio() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function playTone(freq, type = 'sine', duration = 0.12, gainVal = 0.12, delay = 0) {
+  if (!soundEnabled) return;
+  try {
+    ensureAudio();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+    gain.gain.setValueAtTime(gainVal, audioCtx.currentTime + delay);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(audioCtx.currentTime + delay);
+    osc.stop(audioCtx.currentTime + delay + duration);
+  } catch (e) {}
+}
+
+const SFX = {
+  click: () => playTone(520, 'triangle', 0.08, 0.1),
+  good: () => {
+    playTone(587.33, 'sine', 0.11, 0.13, 0);
+    playTone(880, 'sine', 0.15, 0.13, 0.07);
+  },
+  bad: () => {
+    playTone(220, 'sawtooth', 0.16, 0.11, 0);
+    playTone(175, 'sawtooth', 0.2, 0.11, 0.09);
+  },
+  win: () => {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+      playTone(f, 'triangle', 0.18, 0.14, idx * 0.09);
+    });
+  }
+};
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊 الصوت: مفعل' : '🔇 الصوت: صامت';
+  if (soundEnabled) SFX.click();
+}
+
+/* =========================================================
+   3. بيانات الألعاب وإدارة الحالة العامة
+   ========================================================= */
+const GAMES_META = [
+  {
+    id: 'loadbalancer',
+    title: 'موازنة حِمل الخوادم',
+    icon: '⚖️',
+    gradient: 'linear-gradient(135deg, #2563eb, #06b6d4)',
+    desc: 'وزّع طلبات البيانات المتدفقة على الخوادم بذكاء قبل أن يتجاوز أي خادم طاقته القصوى 100%.'
+  },
+  {
+    id: 'packetlane',
+    title: 'ممر البيانات السريع',
+    icon: '🚀',
+    gradient: 'linear-gradient(135deg, #06b6d4, #10b981)',
+    desc: 'اضغط على بوابة اللون المطابق للحزمة القادمة في كل مسار لتحقق سلسلة نقاط متتالية (Combo).'
+  },
+  {
+    id: 'topologysnap',
+    title: 'هندسة الشبكة السريعة',
+    icon: '🕸️',
+    gradient: 'linear-gradient(135deg, #7c3aed, #3b82f6)',
+    desc: 'اربط جميع عقد الشبكة ببعضها في شبكة متصلة واحدة بأقل عدد من الروابط قبل نفاد الوقت.'
+  },
+  {
+    id: 'cachesorter',
+    title: 'فرز الذاكرة المؤقتة',
+    icon: '⚡',
+    gradient: 'linear-gradient(135deg, #f59e0b, #ef4444)',
+    desc: 'قرّر بسرعة: هل العنصر عالي التكرار يُحفظ في الذاكرة السريعة (Cache) أم يُستبعد للقرص؟'
+  },
+  {
+    id: 'signalrelay',
+    title: 'إصلاح مسار الإشارة',
+    icon: '📡',
+    gradient: 'linear-gradient(135deg, #10b981, #059669)',
+    desc: 'دوّر وصلات التوصيل لتشكيل مسار متصل ينقل النبضة الضوئية من نقطة البداية إلى المستقبل.'
+  },
+  {
+    id: 'compression',
+    title: 'ضغط الملفات الذكي',
+    icon: '📦',
+    gradient: 'linear-gradient(135deg, #ec4899, #8b5cf6)',
+    desc: 'ادمج كتل البيانات المتطابقة لترقيتها وتقليل المساحة المشغولة والوصول لحجم الضغط المطلوب.'
+  }
+];
+
+const state = {
+  scores: { loadbalancer: 0, packetlane: 0, topologysnap: 0, cachesorter: 0, signalrelay: 0, compression: 0 },
+  completedLevels: { loadbalancer: 0, packetlane: 0, topologysnap: 0, cachesorter: 0, signalrelay: 0, compression: 0 },
+  activeGame: null,
+  level: 1,
+  roundScore: 0,
+  timeLeft: 30,
+  timerInterval: null,
+  loopHandle: null,
+  cleanupFn: null
+};
+
+function renderHub() {
+  const grid = document.getElementById('gamesGrid');
+  grid.innerHTML = '';
+  let total = 0;
+
+  GAMES_META.forEach(g => {
+    total += state.scores[g.id];
+    const doneCount = state.completedLevels[g.id];
+    const card = document.createElement('div');
+    card.className = 'game-card';
+    card.innerHTML = `
+      <div>
+        <div class="card-top">
+          <div class="game-icon" style="background:${g.gradient}">${g.icon}</div>
+          <span class="score-chip">أعلى نتيجة: ${state.scores[g.id]}</span>
+        </div>
+        <h3>${g.title}</h3>
+        <p>${g.desc}</p>
+      </div>
+      <div class="card-footer">
+        <div class="level-dots" title="المستويات المكتملة">
+          <span class="level-dot ${doneCount >= 1 ? 'done' : ''}"></span>
+          <span class="level-dot ${doneCount >= 2 ? 'done' : ''}"></span>
+          <span class="level-dot ${doneCount >= 3 ? 'done' : ''}"></span>
+        </div>
+        <button class="btn btn-primary" onclick="launchGame('${g.id}', 1)">ابدأ اللعب ▶</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  document.getElementById('totalScoreDisplay').textContent = total;
+}
+
+function stopCurrentLoops() {
+  if (state.timerInterval) clearInterval(state.timerInterval);
+  if (state.loopHandle) clearInterval(state.loopHandle);
+  if (typeof state.cleanupFn === 'function') state.cleanupFn();
+  state.timerInterval = null;
+  state.loopHandle = null;
+  state.cleanupFn = null;
+}
+
+function goHome() {
+  SFX.click();
+  stopCurrentLoops();
+  state.activeGame = null;
+  document.getElementById('gameStage').style.display = 'none';
+  document.getElementById('homeBtn').style.display = 'none';
+  document.getElementById('hubView').style.display = 'block';
+  renderHub();
+}
+
+function updateHUD() {
+  document.getElementById('hudLevel').textContent = state.level;
+  document.getElementById('hudScore').textContent = state.roundScore;
+  document.getElementById('hudTimer').textContent = state.timeLeft;
+  document.getElementById('stageSubtitle').textContent = `المستوى ${state.level} من 3`;
+}
+
+function addScore(pts) {
+  state.roundScore = Math.max(0, state.roundScore + pts);
+  if (state.roundScore > state.scores[state.activeGame]) {
+    state.scores[state.activeGame] = state.roundScore;
+  }
+  updateHUD();
+}
+
+function showModal(success, title, msg) {
+  stopCurrentLoops();
+  const modal = document.getElementById('stageModal');
+  document.getElementById('modalEmoji').textContent = success ? '🏆' : '⏰';
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalMsg').textContent = msg;
+
+  const btn = document.getElementById('modalPrimaryBtn');
+  if (success && state.level < 3) {
+    btn.textContent = `الانتقال للمستوى ${state.level + 1} ⏭️`;
+    btn.onclick = () => launchGame(state.activeGame, state.level + 1);
+  } else if (success && state.level === 3) {
+    btn.textContent = 'إعادة التحدي من البداية 🔄';
+    btn.onclick = () => launchGame(state.activeGame, 1);
+  } else {
+    btn.textContent = 'إعادة المحاولة 🔄';
+    btn.onclick = () => launchGame(state.activeGame, state.level);
+  }
+  modal.classList.add('show');
+}
+
+function winLevel(bonus = 0) {
+  if (bonus) addScore(bonus);
+  SFX.win();
+  if (state.level > state.completedLevels[state.activeGame]) {
+    state.completedLevels[state.activeGame] = state.level;
+  }
+  const msg = state.level === 3
+    ? `أنهيت جميع المستويات الثلاثة بنجاح! مجموع نقاطك: ${state.roundScore}`
+    : `رائع! حققت ${state.roundScore} نقطة في المستوى ${state.level}.`;
+  showModal(true, state.level === 3 ? 'بطل التحدي!' : 'اجتزت المستوى!', msg);
+}
+
+function failLevel(reason = 'انتهى الوقت قبل تحقيق الهدف المطلوب!') {
+  SFX.bad();
+  showModal(false, 'حاول مرة أخرى!', `${reason} (نقاطك: ${state.roundScore})`);
+}
+
+function startTimer(seconds, onTimeUp) {
+  state.timeLeft = seconds;
+  updateHUD();
+  state.timerInterval = setInterval(() => {
+    state.timeLeft--;
+    updateHUD();
+    if (state.timeLeft <= 0) {
+      clearInterval(state.timerInterval);
+      if (onTimeUp) onTimeUp();
+      else failLevel();
+    }
+  }, 1000);
+}
+
+function launchGame(gameId, level = 1) {
+  SFX.click();
+  stopCurrentLoops();
+  state.activeGame = gameId;
+  state.level = level;
+  if (level === 1) state.roundScore = 0;
+
+  const meta = GAMES_META.find(g => g.id === gameId);
+  document.getElementById('hubView').style.display = 'none';
+  document.getElementById('gameStage').style.display = 'block';
+  document.getElementById('homeBtn').style.display = 'inline-flex';
+  document.getElementById('stageModal').classList.remove('show');
+
+  const iconEl = document.getElementById('stageIcon');
+  iconEl.textContent = meta.icon;
+  iconEl.style.background = meta.gradient;
+  document.getElementById('stageTitle').textContent = meta.title;
+  updateHUD();
+
+  const mount = document.getElementById('gameCanvasMount');
+  mount.innerHTML = '';
+
+  const starters = {
+    loadbalancer: startLoadBalancer,
+    packetlane: startPacketLane,
+    topologysnap: startTopologySnap,
+    cachesorter: startCacheSorter,
+    signalrelay: startSignalRelay,
+    compression: startCompressionRush
+  };
+  starters[gameId](mount, level);
+}
+
+/* =========================================================
+   لعبة 1: موازنة حِمل الخوادم (Server Load Balancer)
+   ========================================================= */
+function startLoadBalancer(mount, level) {
+  const serverCount = level === 1 ? 3 : 4;
+  const targetHandled = level === 1 ? 10 : level === 2 ? 15 : 20;
+  let handled = 0;
+  const loads = Array(serverCount).fill(15);
+
+  document.getElementById('stageInstruction').textContent = 'انقر على الخادم الأقل ضغطاً لاستقبال الطلب الحالي (يهدأ الضغط تلقائياً).';
+  const updateTarget = () => {
+    document.getElementById('stageTarget').textContent = `الطلبات الموزعة: ${handled} / ${targetHandled}`;
+  };
+  updateTarget();
+
+  const makeReq = () => {
+    const weights = level === 1 ? [15, 20, 25] : level === 2 ? [20, 25, 35] : [25, 35, 45];
+    const w = weights[Math.floor(Math.random() * weights.length)];
+    const labels = w >= 35 ? '🔥 طلب ضخم' : w >= 25 ? '⚡ طلب متوسط' : '📩 طلب خفيف';
+    return { w, label: `${labels} (+${w}%)` };
+  };
+
+  let queue = [makeReq(), makeReq(), makeReq()];
+
+  function render() {
+    mount.innerHTML = `
+      <div class="lb-queue">
+        ${queue.map((q, i) => `
+          <div class="req-card ${i === 0 ? 'req-active' : 'req-next'}">
+            ${i === 0 ? 'الآن: ' : 'التالي: '}${q.label}
+          </div>
+        `).join('')}
+      </div>
+      <div class="servers-grid">
+        ${loads.map((val, idx) => {
+          const color = val > 75 ? '#f43f5e' : val > 50 ? '#f59e0b' : '#10b981';
+          return `
+            <div class="server-box" onclick="window._lbAssign(${idx})">
+              <div style="font-weight:900;font-size:1.1rem;">🖥️ خادم #${idx + 1}</div>
+              <div class="meter-bg">
+                <div class="meter-fill" style="width:${val}%;background:${color};"></div>
+              </div>
+              <div style="font-weight:800;color:${color};">الحِمل: ${Math.round(val)}%</div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  window._lbAssign = (idx) => {
+    const req = queue[0];
+    if (loads[idx] + req.w > 100) {
+      SFX.bad();
+      addScore(-15);
+      failLevel(`الخادم #${idx + 1} تجاوز طاقته القصوى (Overload)!`);
+      return;
+    }
+    SFX.good();
+    loads[idx] += req.w;
+    handled++;
+    addScore(20);
+    queue.shift();
+    queue.push(makeReq());
+    updateTarget();
+    render();
+    if (handled >= targetHandled) {
+      winLevel(state.timeLeft * 3);
+    }
+  };
+
+  // تبريد تدريجي للخوادم
+  const coolRate = level === 1 ? 3.5 : level === 2 ? 3 : 2.6;
+  state.loopHandle = setInterval(() => {
+    for (let i = 0; i < loads.length; i++) {
+      loads[i] = Math.max(0, loads[i] - coolRate);
+    }
+    render();
+  }, 450);
+
+  render();
+  startTimer(32);
+}
+
+/* =========================================================
+   لعبة 2: ممر البيانات السريع (Packet Lane Dash)
+   ========================================================= */
+function startPacketLane(mount, level) {
+  const laneCount = level === 1 ? 3 : 4;
+  const targetHits = level === 1 ? 10 : level === 2 ? 15 : 20;
+  let hits = 0, combo = 0;
+
+  const palette = [
+    { name: 'أزرق', hex: '#2563eb' },
+    { name: 'زمردي', hex: '#10b981' },
+    { name: 'بنفسجي', hex: '#7c3aed' },
+    { name: 'برتقالي', hex: '#f59e0b' }
+  ];
+
+  document.getElementById('stageInstruction').textContent = 'اضغط زر البوابة في المسار لمطابقة لون الحزمة المتحركة داخله!';
+  const updateTarget = () => {
+    document.getElementById('stageTarget').textContent = `التوجيه الصحيح: ${hits}/${targetHits} | سلسلة: x${Math.max(1, combo)}`;
+  };
+  updateTarget();
+
+  const lanes = Array.from({ length: laneCount }, (_, i) => ({
+    id: i,
+    packetColor: palette[Math.floor(Math.random() * palette.length)],
+    btnColor: palette[i % palette.length],
+    pos: 8 + Math.random() * 25,
+    speed: (level === 1 ? 1.1 : level === 2 ? 1.55 : 2.0) + Math.random() * 0.4
+  }));
+
+  function render() {
+    mount.innerHTML = `
+      <div class="lanes-wrap">
+        ${lanes.map((ln, idx) => `
+          <div class="lane-row">
+            <span style="font-weight:800;color:var(--text-muted);min-width:58px;">مسار ${idx + 1}</span>
+            <div class="lane-track">
+              <div class="packet-dot" style="right:${ln.pos}%;background:${ln.packetColor.hex};">
+                📦
+              </div>
+            </div>
+            <button class="gate-btn" style="background:${ln.btnColor.hex};" onclick="window._gateClick(${idx})">
+              بوابة ${ln.btnColor.name}
+            </button>
+          </div>
+        `).join('')}
+      </div>
+      <p style="text-align:center;color:var(--text-muted);font-weight:700;margin-top:14px;">
+        💡 تلميح: يمكنك أيضاً النقر على البوابة لتغيير لونها إذا لم يطابق الحزمة، أو التقاطها فور التطابق!
+      </p>
+    `;
+  }
+
+  window._gateClick = (idx) => {
+    const ln = lanes[idx];
+    if (ln.packetColor.name === ln.btnColor.name) {
+      SFX.good();
+      combo++;
+      hits++;
+      addScore(15 + combo * 3);
+      ln.pos = 5;
+      ln.packetColor = palette[Math.floor(Math.random() * palette.length)];
+      ln.btnColor = palette[Math.floor(Math.random() * palette.length)];
+      updateTarget();
+      if (hits >= targetHits) {
+        winLevel(state.timeLeft * 3);
+        return;
+      }
+    } else {
+      // تدوير لون البوابة بسرعة
+      SFX.click();
+      const curIdx = palette.findIndex(p => p.name === ln.btnColor.name);
+      ln.btnColor = palette[(curIdx + 1) % palette.length];
+    }
+    render();
+  };
+
+  state.loopHandle = setInterval(() => {
+    for (const ln of lanes) {
+      ln.pos += ln.speed;
+      if (ln.pos >= 88) {
+        // وصلت الحزمة للنهاية
+        if (ln.packetColor.name === ln.btnColor.name) {
+          SFX.good();
+          combo++;
+          hits++;
+          addScore(15 + combo * 2);
+          if (hits >= targetHits) {
+            winLevel(state.timeLeft * 3);
+            return;
+          }
+        } else {
+          SFX.bad();
+          combo = 0;
+          addScore(-5);
+        }
+        ln.pos = 4;
+        ln.packetColor = palette[Math.floor(Math.random() * palette.length)];
+        updateTarget();
+      }
+    }
+    render();
+  }, 60);
+
+  render();
+  startTimer(35);
+}
+
+/* =========================================================
+   لعبة 3: هندسة الشبكة السريعة (Topology Snap)
+   ========================================================= */
+function startTopologySnap(mount, level) {
+  const nodeCount = level === 1 ? 5 : level === 2 ? 7 : 9;
+  const maxEdges = nodeCount - 1; // شجرة ممتدة مثالية
+  let selectedNode = null;
+  let edges = [];
+
+  // توليد إحداثيات متباعدة بشكل جميل
+  const nodes = [];
+  for (let i = 0; i < nodeCount; i++) {
+    const angle = (i / nodeCount) * Math.PI * 2;
+    const rx = i === 0 && nodeCount > 5 ? 0 : 34 + (i % 2) * 6;
+    const ry = i === 0 && nodeCount > 5 ? 0 : 32 + ((i + 1) % 2) * 6;
+    nodes.push({
+      id: i,
+      label: `N${i + 1}`,
+      x: 50 + Math.cos(angle) * rx,
+      y: 50 + Math.sin(angle) * ry
+    });
+  }
+
+  document.getElementById('stageInstruction').textContent = 'انقر على عقدتين لربطهما بسلك شبكة، واجعل جميع العقد متصلة في شبكة واحدة!';
+  const updateTarget = () => {
+    document.getElementById('stageTarget').textContent = `الروابط المستخدمة: ${edges.length} / ${maxEdges}`;
+  };
+  updateTarget();
+
+  function getConnectedSet() {
+    const visited = new Set([0]);
+    const q = [0];
+    while (q.length) {
+      const cur = q.shift();
+      for (const [a, b] of edges) {
+        const nxt = a === cur ? b : b === cur ? a : null;
+        if (nxt !== null && !visited.has(nxt)) {
+          visited.add(nxt);
+          q.push(nxt);
+        }
+      }
+    }
+    return visited;
+  }
+
+  function render() {
+    const connected = getConnectedSet();
+    mount.innerHTML = `
+      <div class="topo-board">
+        <div class="topo-canvas-box">
+          <svg width="100%" height="100%" style="position:absolute;inset:0;">
+            ${edges.map(([a, b]) => `
+              <line x1="${nodes[a].x}%" y1="${nodes[a].y}%" x2="${nodes[b].x}%" y2="${nodes[b].y}%"
+                    stroke="#10b981" stroke-width="4" stroke-linecap="round" />
+            `).join('')}
+          </svg>
+          ${nodes.map(n => `
+            <div class="topo-node ${selectedNode === n.id ? 'selected' : ''} ${connected.has(n.id) ? 'connected' : ''}"
+                 style="left:${n.x}%;top:${n.y}%;"
+                 onclick="window._topoNodeClick(${n.id})">
+              ${n.label}
+            </div>
+          `).join('')}
+        </div>
+        <button class="btn btn-soft" onclick="window._topoReset()">🔄 مسح الأسلاك وإعادة الربط</button>
+      </div>
+    `;
+  }
+
+  window._topoReset = () => {
+    SFX.click();
+    edges = [];
+    selectedNode = null;
+    updateTarget();
+    render();
+  };
+
+  window._topoNodeClick = (id) => {
+    SFX.click();
+    if (selectedNode === null) {
+      selectedNode = id;
+      render();
+      return;
+    }
+    if (selectedNode === id) {
+      selectedNode = null;
+      render();
+      return;
+    }
+    const exists = edges.some(([a, b]) => (a === selectedNode && b === id) || (a === id && b === selectedNode));
+    if (!exists && edges.length < maxEdges) {
+      edges.push([selectedNode, id]);
+      SFX.good();
+      addScore(25);
+    }
+    selectedNode = null;
+    updateTarget();
+    render();
+
+    const connected = getConnectedSet();
+    if (connected.size === nodeCount) {
+      winLevel(state.timeLeft * 4);
+    }
+  };
+
+  render();
+  startTimer(30);
+}
+
+/* =========================================================
+   لعبة 4: فرز الذاكرة المؤقتة (Cache Sorter)
+   ========================================================= */
+function startCacheSorter(mount, level) {
+  const targetSorted = level === 1 ? 10 : level === 2 ? 14 : 18;
+  let sorted = 0;
+  const threshold = level === 1 ? 5 : level === 2 ? 6 : 7;
+
+  const itemsPool = [
+    { name: 'ملف تعريف المستخدم', icon: '👤', freq: 9 },
+    { name: 'رمز الجلسة النشط', icon: '🔑', freq: 10 },
+    { name: 'إعدادات الواجهة', icon: '🎨', freq: 8 },
+    { name: 'سجل أرشيف 2021', icon: '🗄️', freq: 1 },
+    { name: 'نسخة احتياطية قديمة', icon: '💾', freq: 2 },
+    { name: 'تقرير سنوي نادر', icon: '📑', freq: 3 },
+    { name: 'بيانات القائمة الرئيسية', icon: '📋', freq: 8 },
+    { name: 'ملف مؤقت منتهي', icon: '🧹', freq: 2 }
+  ];
+
+  let currentItem = itemsPool[Math.floor(Math.random() * itemsPool.length)];
+  let cachedList = ['رمز الجلسة النشط'];
+
+  document.getElementById('stageInstruction').textContent = `إذا كان معدل الطلب ${threshold} فأكثر احفظه في Cache، وإذا كان أقل أرسله للقرص البطيء!`;
+  const updateTarget = () => {
+    document.getElementById('stageTarget').textContent = `القرارات الصحيحة: ${sorted} / ${targetSorted}`;
+  };
+  updateTarget();
+
+  function render() {
+    mount.innerHTML = `
+      <div class="cache-arena">
+        <div class="incoming-token">
+          <div style="font-size:2.4rem;">${currentItem.icon}</div>
+          <div style="font-weight:900;font-size:1.25rem;margin:4px 0;">${currentItem.name}</div>
+          <div style="display:inline-block;background:#dbeafe;color:#1d4ed8;padding:4px 14px;border-radius:999px;font-weight:800;">
+            معدل التكرار: ${currentItem.freq} / 10
+          </div>
+        </div>
+
+        <div class="cache-actions">
+          <button class="btn btn-primary" style="padding:14px 24px;font-size:1.05rem;" onclick="window._cacheDecide(true)">
+            ⚡ حفظ في الذاكرة السريعة (Cache)
+          </button>
+          <button class="btn btn-soft" style="padding:14px 24px;font-size:1.05rem;" onclick="window._cacheDecide(false)">
+            💿 إرسال للقرص البطيء (Disk)
+          </button>
+        </div>
+
+        <div style="width:100%;max-width:560px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:12px;">
+          <div style="font-weight:800;font-size:0.88rem;color:var(--text-muted);margin-bottom:8px;">محتويات الذاكرة السريعة حالياً:</div>
+          <div class="cache-slots">
+            ${cachedList.map(c => `<span class="cache-slot">⚡ ${c}</span>`).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  window._cacheDecide = (toCache) => {
+    const shouldCache = currentItem.freq >= threshold;
+    if (toCache === shouldCache) {
+      SFX.good();
+      sorted++;
+      addScore(20);
+      if (toCache && !cachedList.includes(currentItem.name)) {
+        cachedList.unshift(currentItem.name);
+        if (cachedList.length > 4) cachedList.pop();
+      }
+      updateTarget();
+      if (sorted >= targetSorted) {
+        winLevel(state.timeLeft * 3);
+        return;
+      }
+    } else {
+      SFX.bad();
+      addScore(-10);
+    }
+    currentItem = itemsPool[Math.floor(Math.random() * itemsPool.length)];
+    render();
+  };
+
+  render();
+  startTimer(30);
+}
+
+/* =========================================================
+   لعبة 5: إصلاح مسار الإشارة (Signal Relay)
+   ========================================================= */
+function startSignalRelay(mount, level) {
+  const size = level === 1 ? 3 : 4;
+  // أنواع القطع: 'straight' (أعلى-أسفل)، 'corner' (أعلى-يمين)
+  // نبني مساراً صحيحاً من (0,0) إلى (size-1, size-1) ثم نبعثر التدوير
+  const grid = Array.from({ length: size }, () =>
+    Array.from({ length: size }, () => ({
+      type: Math.random() > 0.5 ? 'straight' : 'corner',
+      rot: Math.floor(Math.random() * 4)
+    }))
+  );
+
+  // ضمان مسار حل متعرج من أعلى اليمين (0,0) إلى أسفل اليسار (size-1, size-1)
+  let r = 0, c = 0;
+  const pathCells = [[0, 0]];
+  while (r < size - 1 || c < size - 1) {
+    if (r === size - 1) c++;
+    else if (c === size - 1) r++;
+    else if (Math.random() > 0.5) r++;
+    else c++;
+    pathCells.push([r, c]);
+  }
+
+  // ضبط نوع كل خلية في المسار لتطابق اتجاه الدخول والخروج (0:أعلى, 1:يمين, 2:أسفل, 3:يسار)
+  for (let i = 0; i < pathCells.length; i++) {
+    const [cr, cc] = pathCells[i];
+    const prev = i === 0 ? [cr - 1, cc] : pathCells[i - 1]; // يدخل من الأعلى للبداية
+    const next = i === pathCells.length - 1 ? [cr + 1, cc] : pathCells[i + 1]; // يخرج للأسفل للنهاية
+
+    const dir = (fromR, fromC, toR, toC) => {
+      if (toR < fromR) return 0;
+      if (toC > fromC) return 1;
+      if (toR > fromR) return 2;
+      return 3;
+    };
+
+    const d1 = dir(cr, cc, prev[0], prev[1]);
+    const d2 = dir(cr, cc, next[0], next[1]);
+    const isStraight = Math.abs(d1 - d2) === 2;
+    grid[cr][cc].type = isStraight ? 'straight' : 'corner';
+    grid[cr][cc].rot = (Math.floor(Math.random() * 3) + 1) % 4; // تدوير عشوائي
+  }
+
+  document.getElementById('stageInstruction').textContent = 'انقر على القطع لتدويرها وإيصال الإشارة من 📡 (أعلى اليسار) إلى 🎯 (أسفل اليمين).';
+  document.getElementById('stageTarget').textContent = `شبكة ${size}×${size}`;
+
+  function getOpenDirs(cell) {
+    const base = cell.type === 'straight' ? [0, 2] : [0, 1];
+    return base.map(d => (d + cell.rot) % 4);
+  }
+
+  function traceLit() {
+    const lit = new Set();
+    // ندخل الخلية (0,0) من الأعلى (dir 0)
+    const stack = [[0, 0, 0]];
+    while (stack.length) {
+      const [cr, cc, entryDir] = stack.pop();
+      const key = `${cr},${cc}`;
+      if (lit.has(key)) continue;
+      const opens = getOpenDirs(grid[cr][cc]);
+      if (!opens.includes(entryDir)) continue;
+      lit.add(key);
+
+      for (const outDir of opens) {
+        if (outDir === entryDir) continue;
+        const nr = cr + (outDir === 0 ? -1 : outDir === 2 ? 1 : 0);
+        const nc = cc + (outDir === 1 ? 1 : outDir === 3 ? -1 : 0);
+        const oppDir = (outDir + 2) % 4;
+        if (nr >= 0 && nr < size && nc >= 0 && nc < size) {
+          stack.push([nr, nc, oppDir]);
+        } else if (cr === size - 1 && cc === size - 1 && outDir === 2) {
+          lit.add('WIN');
+        }
+      }
+    }
+    return lit;
+  }
+
+  function render() {
+    const lit = traceLit();
+    mount.innerHTML = `
+      <div style="text-align:center;font-weight:800;margin-bottom:8px;color:var(--primary);">📡 مصدر الإشارة (أعلى اليسار)</div>
+      <div class="relay-grid" style="grid-template-columns:repeat(${size}, 1fr);direction:ltr;">
+        ${grid.map((row, ri) => row.map((cell, ci) => {
+          const isLit = lit.has(`${ri},${ci}`);
+          const stroke = isLit ? '#06b6d4' : '#64748b';
+          const shape = cell.type === 'straight'
+            ? `<line x1="50" y1="0" x2="50" y2="100" stroke="${stroke}" stroke-width="14" stroke-linecap="round"/>`
+            : `<path d="M50 0 L50 50 L100 50" fill="none" stroke="${stroke}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>`;
+          return `
+            <div class="relay-cell ${isLit ? 'lit' : ''}" onclick="window._rotateRelay(${ri},${ci})">
+              <svg viewBox="0 0 100 100" style="transform:rotate(${cell.rot * 90}deg)">
+                ${shape}
+              </svg>
+            </div>
+          `;
+        }).join('')).join('')}
+      </div>
+      <div style="text-align:center;font-weight:800;margin-top:8px;color:var(--emerald);">🎯 مستقبل الإشارة (أسفل اليمين)</div>
+    `;
+
+    if (lit.has('WIN')) {
+      addScore(100);
+      winLevel(state.timeLeft * 4);
+    }
+  }
+
+  window._rotateRelay = (r, c) => {
+    SFX.click();
+    grid[r][c].rot = (grid[r][c].rot + 1) % 4;
+    render();
+  };
+
+  render();
+  startTimer(level === 1 ? 30 : 40);
+}
+
+/* =========================================================
+   لعبة 6: ضغط الملفات الذكي (Smart Compression Rush)
+   ========================================================= */
+function startCompressionRush(mount, level) {
+  const goalTier = level === 1 ? 4 : level === 2 ? 5 : 6; // 2^goalTier KB
+  const tierStyles = {
+    1: { label: '2 KB', bg: '#dbeafe', color: '#1e40af' },
+    2: { label: '4 KB', bg: '#cffafe', color: '#155e75' },
+    3: { label: '8 KB', bg: '#d1fae5', color: '#065f46' },
+    4: { label: '16 KB', bg: '#fef3c7', color: '#92400e' },
+    5: { label: '32 KB', bg: '#ede9fe', color: '#5b21b6' },
+    6: { label: '64 KB', bg: '#ffe4e6', color: '#9f1239' }
+  };
+
+  let board = Array.from({ length: 16 }, () => (Math.random() > 0.35 ? 1 : 2));
+  let selectedIdx = null;
+
+  document.getElementById('stageInstruction').textContent = `انقر على كتلتين متطابقتين لدمجهما وضغطهما للوصول إلى كتلة بحجم ${tierStyles[goalTier].label}!`;
+  document.getElementById('stageTarget').textContent = `الهدف: ${tierStyles[goalTier].label}`;
+
+  function render() {
+    mount.innerHTML = `
+      <div class="comp-wrap">
+        <div class="comp-grid">
+          ${board.map((val, idx) => {
+            const st = tierStyles[val] || tierStyles[6];
+            return `
+              <div class="comp-tile ${selectedIdx === idx ? 'selected' : ''}"
+                   style="background:${st.bg};color:${st.color};"
+                   onclick="window._compClick(${idx})">
+                ${st.label}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  window._compClick = (idx) => {
+    if (selectedIdx === null) {
+      SFX.click();
+      selectedIdx = idx;
+      render();
+      return;
+    }
+    if (selectedIdx === idx) {
+      selectedIdx = null;
+      render();
+      return;
+    }
+
+    if (board[selectedIdx] === board[idx]) {
+      SFX.good();
+      const newVal = board[idx] + 1;
+      board[idx] = newVal;
+      board[selectedIdx] = Math.random() > 0.4 ? 1 : 2;
+      selectedIdx = null;
+      addScore(newVal * 15);
+      render();
+
+      if (newVal >= goalTier) {
+        winLevel(state.timeLeft * 3);
+      }
+    } else {
+      SFX.bad();
+      selectedIdx = idx;
+      render();
+    }
+  };
+
+  render();
+  startTimer(35);
+}
+
+// تشغيل القائمة الرئيسية عند التحميل
+renderHub();
+</script>
+</body>
+</html>
